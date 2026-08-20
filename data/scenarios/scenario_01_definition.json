@@ -1,0 +1,20 @@
+{
+  "scenario_id": "scenario_01_apt",
+  "name": "APT-29 Enterprise Intrusion",
+  "seed": 42,
+  "duration_seconds": 3600,
+  "background_noise_level": "medium",
+  "target_network": "10.0.0.0/16",
+  "stages": [
+    "Reconnaissance",
+    "Network scanning",
+    "Service discovery",
+    "Initial access",
+    "Authentication",
+    "Command execution",
+    "Privilege escalation",
+    "Internal reconnaissance",
+    "Lateral movement",
+    "Suspicious outbound connection"
+  ]
+}

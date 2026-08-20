@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ToolCallRequest",
+  "type": "object",
+  "properties": {
+    "tool_name": {
+      "type": "string",
+      "description": "Name of the tool to execute"
+    },
+    "arguments": {
+      "type": "object",
+      "description": "Key-value arguments matching the target tool's schema"
+    },
+    "investigation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "ID of the active investigation context"
+    }
+  },
+  "required": ["tool_name", "arguments", "investigation_id"],
+  "additionalProperties": false
+}

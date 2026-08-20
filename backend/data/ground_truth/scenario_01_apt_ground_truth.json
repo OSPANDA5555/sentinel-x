@@ -1,0 +1,156 @@
+{
+  "scenario_id": "scenario_01_apt",
+  "title": "APT-29 Enterprise Intrusion",
+  "description": "Simulated 10-stage attack on synthetic range",
+  "attacker_ip": "203.0.113.10",
+  "affected_hosts": [
+    "web-server-01",
+    "auth-server-01",
+    "db-server-01"
+  ],
+  "compromised_users": [
+    "www-data",
+    "ubuntu",
+    "postgres",
+    "root"
+  ],
+  "attack_sequence": [
+    {
+      "step_number": 1,
+      "phase": "Reconnaissance",
+      "mitre_technique_id": "T1595",
+      "mitre_technique_name": "Active Scanning",
+      "source_host": "203.0.113.10",
+      "target_host": "web-server-01",
+      "description": "Port scanning",
+      "indicators": [
+        "203.0.113.10"
+      ]
+    },
+    {
+      "step_number": 2,
+      "phase": "Network scanning",
+      "mitre_technique_id": "T1046",
+      "mitre_technique_name": "Network Service Discovery",
+      "source_host": "203.0.113.10",
+      "target_host": "web-server-01",
+      "description": "Service probe",
+      "indicators": [
+        "203.0.113.10:80"
+      ]
+    },
+    {
+      "step_number": 3,
+      "phase": "Service discovery",
+      "mitre_technique_id": "T1046",
+      "mitre_technique_name": "Service Enumeration",
+      "source_host": "203.0.113.10",
+      "target_host": "web-server-01",
+      "description": "URI enumeration",
+      "indicators": [
+        "/api/v1/config"
+      ]
+    },
+    {
+      "step_number": 4,
+      "phase": "Initial access",
+      "mitre_technique_id": "T1190",
+      "mitre_technique_name": "Exploit Public-Facing Application",
+      "source_host": "203.0.113.10",
+      "target_host": "web-server-01",
+      "description": "Web upload exploit",
+      "indicators": [
+        "shell.php"
+      ]
+    },
+    {
+      "step_number": 5,
+      "phase": "Authentication",
+      "mitre_technique_id": "T1078",
+      "mitre_technique_name": "Valid Accounts",
+      "source_host": "203.0.113.10",
+      "target_host": "web-server-01",
+      "description": "SSH login",
+      "indicators": [
+        "ubuntu"
+      ]
+    },
+    {
+      "step_number": 6,
+      "phase": "Command execution",
+      "mitre_technique_id": "T1059.001",
+      "mitre_technique_name": "Command Interpreter",
+      "source_host": "web-server-01",
+      "target_host": "web-server-01",
+      "description": "Base64 shell command",
+      "indicators": [
+        "base64 -d"
+      ]
+    },
+    {
+      "step_number": 7,
+      "phase": "Privilege escalation",
+      "mitre_technique_id": "T1068",
+      "mitre_technique_name": "Exploitation for Privilege Escalation",
+      "source_host": "web-server-01",
+      "target_host": "web-server-01",
+      "description": "Sudo su -",
+      "indicators": [
+        "sudo su -"
+      ]
+    },
+    {
+      "step_number": 8,
+      "phase": "Internal reconnaissance",
+      "mitre_technique_id": "T1082",
+      "mitre_technique_name": "System Information Discovery",
+      "source_host": "web-server-01",
+      "target_host": "db-server-01",
+      "description": "Subnet sweep",
+      "indicators": [
+        "10.0.1.0/24"
+      ]
+    },
+    {
+      "step_number": 9,
+      "phase": "Lateral movement",
+      "mitre_technique_id": "T1021.004",
+      "mitre_technique_name": "Remote Services: SSH",
+      "source_host": "web-server-01",
+      "target_host": "db-server-01",
+      "description": "SSH lateral pivot",
+      "indicators": [
+        "postgres@10.0.1.30"
+      ]
+    },
+    {
+      "step_number": 10,
+      "phase": "Suspicious outbound connection",
+      "mitre_technique_id": "T1071.001",
+      "mitre_technique_name": "Web Protocols C2",
+      "source_host": "db-server-01",
+      "target_host": "203.0.113.10",
+      "description": "HTTPS C2 beacon",
+      "indicators": [
+        "203.0.113.10:443"
+      ]
+    }
+  ],
+  "expected_mitre_techniques": [
+    "T1595",
+    "T1046",
+    "T1190",
+    "T1078",
+    "T1059.001",
+    "T1068",
+    "T1082",
+    "T1021.004",
+    "T1071.001"
+  ],
+  "expected_indicators": [
+    {
+      "type": "IP",
+      "value": "203.0.113.10"
+    }
+  ]
+}

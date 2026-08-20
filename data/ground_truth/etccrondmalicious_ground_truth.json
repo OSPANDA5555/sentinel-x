@@ -1,0 +1,15 @@
+{
+  "scenario_id": "../../etc/cron.d/malicious",
+  "title": "Path Traversal Test",
+  "description": "Attempt to escape directory",
+  "attacker_ip": "1.2.3.4",
+  "affected_hosts": [
+    "web-server-01"
+  ],
+  "compromised_users": [
+    "root"
+  ],
+  "attack_sequence": [],
+  "expected_mitre_techniques": [],
+  "expected_indicators": []
+}

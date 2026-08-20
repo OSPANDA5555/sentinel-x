@@ -1,0 +1,130 @@
+{
+  "scenario_id": "scenario_01_apt",
+  "title": "APT-29 Cyber Range Penetration & Data Exfiltration",
+  "description": "Simulated multi-stage intrusion from external IP 203.0.113.10 targeting web-server-01, pivoting to auth-server-01 and db-server-01.",
+  "attacker_ip": "203.0.113.10",
+  "affected_hosts": [
+    "web-server-01",
+    "auth-server-01",
+    "db-server-01",
+    "workstation-01"
+  ],
+  "compromised_users": [
+    "www-data",
+    "ubuntu",
+    "j.doe",
+    "SYSTEM"
+  ],
+  "attack_sequence": [
+    {
+      "step_number": 1,
+      "phase": "Reconnaissance",
+      "mitre_technique_id": "T1595",
+      "mitre_technique_name": "Active Scanning",
+      "source_host": "203.0.113.10",
+      "target_host": "10.0.1.10",
+      "description": "Port scanning and web vulnerability reconnaissance on web-server-01",
+      "indicators": ["203.0.113.10", "Nmap/7.94"]
+    },
+    {
+      "step_number": 2,
+      "phase": "Network Scanning",
+      "mitre_technique_id": "T1046",
+      "mitre_technique_name": "Network Service Discovery",
+      "source_host": "203.0.113.10",
+      "target_host": "10.0.1.10",
+      "description": "TCP syn probe against ports 80, 443, 22, 8080",
+      "indicators": ["203.0.113.10:80"]
+    },
+    {
+      "step_number": 3,
+      "phase": "Service Discovery",
+      "mitre_technique_id": "T1046",
+      "mitre_technique_name": "Service Enumeration",
+      "source_host": "203.0.113.10",
+      "target_host": "10.0.1.10",
+      "description": "Enumerating web endpoint vulnerabilities and API endpoints",
+      "indicators": ["/api/v1/config", "/cgi-bin/test.cgi"]
+    },
+    {
+      "step_number": 4,
+      "phase": "Initial Access",
+      "mitre_technique_id": "T1190",
+      "mitre_technique_name": "Exploit Public-Facing Application",
+      "source_host": "203.0.113.10",
+      "target_host": "10.0.1.10",
+      "description": "Web request payload exploiting web application vulnerability",
+      "indicators": ["SELECT * FROM users", "www-data"]
+    },
+    {
+      "step_number": 5,
+      "phase": "Authentication",
+      "mitre_technique_id": "T1078",
+      "mitre_technique_name": "Valid Accounts",
+      "source_host": "10.0.1.10",
+      "target_host": "10.0.1.20",
+      "description": "Unauthorized SSH and Kerberos ticket request using leaked credentials",
+      "indicators": ["ubuntu", "j.doe"]
+    },
+    {
+      "step_number": 6,
+      "phase": "Command Execution",
+      "mitre_technique_id": "T1059.001",
+      "mitre_technique_name": "Command and Scripting Interpreter: PowerShell",
+      "source_host": "10.0.1.10",
+      "target_host": "10.0.1.10",
+      "description": "Execution of base64 encoded command string via bash shell",
+      "indicators": ["base64 -d", "nc -e /bin/bash"]
+    },
+    {
+      "step_number": 7,
+      "phase": "Privilege Escalation",
+      "mitre_technique_id": "T1068",
+      "mitre_technique_name": "Exploitation for Privilege Escalation",
+      "source_host": "10.0.1.10",
+      "target_host": "10.0.1.10",
+      "description": "Sudo exploit to escalate from www-data to root/SYSTEM privileges",
+      "indicators": ["sudo su -", "chmod +s /bin/bash"]
+    },
+    {
+      "step_number": 8,
+      "phase": "Internal Reconnaissance",
+      "mitre_technique_id": "T1082",
+      "mitre_technique_name": "System Information Discovery",
+      "source_host": "10.0.1.10",
+      "target_host": "10.0.1.30",
+      "description": "Internal subnet ping sweep and active directory LDAP enumeration",
+      "indicators": ["ldapsearch -h 10.0.1.20", "10.0.1.30:5432"]
+    },
+    {
+      "step_number": 9,
+      "phase": "Lateral Movement",
+      "mitre_technique_id": "T1021.004",
+      "mitre_technique_name": "Remote Services: SSH",
+      "source_host": "10.0.1.10",
+      "target_host": "10.0.1.30",
+      "description": "SSH lateral movement from web-server-01 to db-server-01",
+      "indicators": ["ssh postgres@10.0.1.30"]
+    },
+    {
+      "step_number": 10,
+      "phase": "Suspicious Outbound Connection",
+      "mitre_technique_id": "T1071.001",
+      "mitre_technique_name": "Application Layer Protocol: Web Protocols",
+      "source_host": "10.0.1.30",
+      "target_host": "203.0.113.10",
+      "description": "HTTPS exfiltration beacon to C2 IP 203.0.113.10:443",
+      "indicators": ["https://203.0.113.10/beacon", "C2_BEACON"]
+    }
+  ],
+  "expected_mitre_techniques": [
+    "T1595", "T1046", "T1190", "T1078", "T1059.001", "T1068", "T1082", "T1021.004", "T1071.001"
+  ],
+  "expected_indicators": [
+    {"type": "IP", "value": "203.0.113.10"},
+    {"type": "HOST", "value": "web-server-01"},
+    {"type": "HOST", "value": "db-server-01"},
+    {"type": "USER", "value": "www-data"},
+    {"type": "USER", "value": "postgres"}
+  ]
+}
