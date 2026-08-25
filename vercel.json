@@ -1,6 +1,4 @@
 {
-  "framework": "nextjs",
-  "buildCommand": "cd frontend && npm install && npm run build",
-  "outputDirectory": "frontend/.next",
-  "installCommand": "cd frontend && npm install"
+  "buildCommand": "cd frontend && npm install && npm run build && cd .. && rm -rf public dist out && cp -r frontend/out public && cp -r frontend/out dist && cp -r frontend/out out",
+  "outputDirectory": "public"
 }

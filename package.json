@@ -5,7 +5,7 @@
   "description": "SENTINEL-X root package",
   "scripts": {
     "dev": "npm --prefix frontend run dev",
-    "build": "npm --prefix frontend run build",
+    "build": "npm --prefix frontend run build && rm -rf public dist out && cp -r frontend/out public && cp -r frontend/out dist && cp -r frontend/out out",
     "start": "npm --prefix frontend run start",
     "lint": "npm --prefix frontend run lint",
     "typecheck": "npm --prefix frontend run typecheck"
