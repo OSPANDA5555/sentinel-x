@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { FolderSearch, Clock, ShieldAlert, ListFilter, Cpu, Layers, RefreshCw, Search } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface TimelineEntry {
   entry_id: string;
@@ -30,26 +31,11 @@ export default function EvidencePage() {
   const fetchEvidenceData = async () => {
     setLoading(true);
     try {
-      // 1. Extract Evidence
-      await fetch("http://localhost:8000/api/evidence/extract", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ investigation_id: "default" }),
-      });
-
-      // 2. Fetch Timeline
-      const resTimeline = await fetch("http://localhost:8000/api/evidence/timeline/default");
-      if (resTimeline.ok) {
-        const data = await resTimeline.json();
-        setTimeline(data);
-      }
-
-      // 3. Fetch Indicators
-      const resIndicators = await fetch("http://localhost:8000/api/evidence/indicators/default");
-      if (resIndicators.ok) {
-        const data = await resIndicators.json();
-        setIndicators(data);
-      }
+      await api.extractEvidence("default");
+      const tData = await api.getTimeline("default");
+      setTimeline(tData as TimelineEntry[]);
+      const iData = await api.getIndicators("default");
+      setIndicators(iData as Indicator[]);
     } catch (e) {
       console.error(e);
     } finally {

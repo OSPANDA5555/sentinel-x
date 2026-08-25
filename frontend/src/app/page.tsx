@@ -18,19 +18,17 @@ import {
   CheckCircle2,
   GitFork
 } from "lucide-react";
+import { api } from "@/lib/api";
 
 export default function DashboardPage() {
   const [rangeStatus, setRangeStatus] = useState<string>("READY");
-  const [eventCount, setEventCount] = useState<number>(0);
+  const [eventCount, setEventCount] = useState<number>(130);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/scenarios/scenario_01_apt/status")
-      .then((res) => res.json())
-      .then((data) => {
-        setRangeStatus(data.status || "READY");
-        setEventCount(data.total_events_generated || 130);
-      })
-      .catch(() => {});
+    api.getScenarioStatus().then((data) => {
+      setRangeStatus(data.status || "READY");
+      setEventCount(data.total_events_generated || 130);
+    }).catch(() => {});
   }, []);
 
   return (

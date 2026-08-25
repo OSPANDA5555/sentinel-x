@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, ShieldAlert, Cpu, CheckCircle2, AlertCircle, HelpCircle, Layers, Play, Network, Box, Database, Clock, ArrowRight } from "lucide-react";
 import Network3DVisualizer from "@/components/Network3DVisualizer";
 import AttackGraph2D from "@/components/AttackGraph2D";
+import { api } from "@/lib/api";
 
 interface Step {
   step_id: string;
@@ -58,28 +59,17 @@ export default function InvestigationsPage() {
   const [question, setQuestion] = useState<string>("Investigate suspicious activity involving web-server-01.");
   const [state, setState] = useState<InvestigationState | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [visualTab, setVisualTab] = useState<"findings" | "3d" | "2d" | "timeline">("findings");
+  const [visualTab, setVisualTab] = useState<"findings" | "3d" | "2d">("findings");
   const [graphData, setGraphData] = useState<{ nodes: any[]; edges: any[] }>({ nodes: [], edges: [] });
 
   const handleRunInvestigation = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/investigations/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ analyst_question: question }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setState(data);
-      }
+      const data = await api.runInvestigation(question);
+      setState(data as InvestigationState);
 
-      // Fetch graph data
-      const resGraph = await fetch("http://localhost:8000/api/evidence/graph/default");
-      if (resGraph.ok) {
-        const gData = await resGraph.json();
-        setGraphData(gData);
-      }
+      const gData = await api.getAttackGraph(data.investigation_id || "default");
+      setGraphData(gData);
     } catch (e) {
       console.error(e);
     } finally {
